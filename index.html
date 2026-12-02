@@ -152,7 +152,7 @@ function paintProgress() {
 
 function visible() {
   let list;
-  if (st.order === 'shuffle') list = st.shuffled.map(n => byN.get(n));
+  if (st.order === 'shuffle') list = st.shuffled.map(n => byN.get(n)).filter(c => st.chapter === 'All' || c.section === st.chapter);
   else list = CARDS.filter(c => st.chapter === 'All' || c.section === st.chapter);
   const rank = n => { const s = get(n); return s === 'w' ? 0 : s === 'l' ? 1 : 2; };
   const filtered = list.filter(c => {
@@ -202,9 +202,9 @@ function paintChips() {
     '<button type="button" class="chip" data-act="view" data-v="' + id + '" aria-pressed="' + (st.view === id) + '">' + text + '</button>').join('');
   document.getElementById('orders').innerHTML =
     '<button type="button" class="chip" data-act="order" data-o="chapter" aria-pressed="' + (st.order === 'chapter') + '">By chapter</button>'
-    + '<button type="button" class="chip" data-act="order" data-o="shuffle" aria-pressed="' + (st.order === 'shuffle') + '">' + (st.order === 'shuffle' ? 'Shuffle again' : 'Shuffle all') + '</button>';
+    + '<button type="button" class="chip" data-act="order" data-o="shuffle" aria-pressed="' + (st.order === 'shuffle') + '">' + (st.order === 'shuffle' ? 'Shuffle again' : (st.chapter === 'All' ? 'Shuffle all' : 'Shuffle chapter')) + '</button>';
   const chaps = document.getElementById('chapters');
-  chaps.hidden = st.order === 'shuffle';
+  chaps.hidden = false;
   chaps.innerHTML = ['All'].concat(SECTIONS).map(s =>
     '<button type="button" class="chip" data-act="chapter" data-c="' + s + '" aria-pressed="' + (st.chapter === s) + '">' + s + '</button>').join('');
 }
@@ -268,6 +268,7 @@ document.addEventListener('click', ev => {
     paintChips(); paintGrid();
   } else if (act === 'chapter') {
     st.chapter = el.dataset.c;
+    if (st.order === 'shuffle') shuffleAll();
     st.shown = {};
     paintChips(); paintGrid();
   } else if (act === 'reset') {
